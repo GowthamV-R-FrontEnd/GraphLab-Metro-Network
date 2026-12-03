@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>GraphLab — Graph Representation & BFS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#top"><span class="brand-symbol"><i></i><i></i><i></i></span><span>graph<span class="brand-light">lab</span></span></a>
+    <div class="side-caption">LEARNING MODULE</div>
+    <nav class="nav">
+      <a class="nav-link active" href="#top"><span class="nav-icon">⌂</span> Overview</a>
+      <a class="nav-link" href="#model"><span class="nav-icon">⌘</span> Graph model</a>
+      <a class="nav-link" href="#storage"><span class="nav-icon">▤</span> Representations</a>
+      <a class="nav-link" href="#explorer"><span class="nav-icon">⟲</span> BFS explorer</a>
+      <a class="nav-link" href="#decision"><span class="nav-icon">◫</span> Evaluation</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="module-card"><div class="module-label">CURRENT TOPIC</div><div class="module-title">Graph Representation</div><div class="module-meta"><span class="tiny-dot"></span> Data Structures & Algorithms</div><div class="module-progress"><span></span></div><div class="progress-caption">Interactive case study <b>05 / 08</b></div></div>
+      <div class="side-user"><div class="user-avatar">DS</div><div><b>Study workspace</b><small>Undergraduate level</small></div><span class="user-menu">•••</span></div>
+    </div>
+  </aside>
+
+  <main class="main" id="top">
+    <header class="topbar">
+      <div class="crumbs">LEARNING PATH <span>/</span> DATA STRUCTURES <span>/</span> <b>GRAPH ALGORITHMS</b></div>
+      <div class="topbar-right"><span class="secure-dot"></span> Interactive lesson <span class="top-divider"></span><button class="help-btn" title="About this lesson">?</button></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div class="kicker"><span class="kicker-line"></span> CASE STUDY 05 <span class="kicker-sep">/</span> GRAPH THEORY</div>
+        <h1>Mapping connections.<br><em>Finding the shortest reach.</em></h1>
+        <p class="hero-lead">Understand how a large network is stored, explored and evaluated — using a metro system as a simple, visual example.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#model">Explore the model <span>↘</span></a><a class="text-link" href="#explorer">Jump to BFS <span>→</span></a></div>
+        <div class="hero-facts"><div><b>02</b><span>Graph structures</span></div><div><b>01</b><span>Search algorithm</span></div><div><b>O(V + E)</b><span>List-based BFS</span></div></div>
+      </div>
+      <div class="hero-art">
+        <div class="art-label label-top"><span class="pulse"></span> NETWORK TOPOLOGY <b>LIVE MODEL</b></div>
+        <svg class="hero-network" viewBox="0 0 520 350" aria-label="Abstract connected network illustration">
+          <g class="art-lines"><path d="M260 175 L120 85 L48 175 L120 265 L260 175 L400 85 L475 175 L400 265 L260 175 M120 85 L260 35 L400 85 M120 265 L260 315 L400 265 M48 175 L260 175 L475 175 M260 35 L260 175 L260 315"/></g>
+          <g class="art-node small"><circle cx="48" cy="175" r="9"/><circle cx="260" cy="35" r="9"/><circle cx="475" cy="175" r="9"/><circle cx="260" cy="315" r="9"/></g>
+          <g class="art-node"><circle cx="120" cy="85" r="17"/><circle cx="120" cy="265" r="17"/><circle cx="400" cy="85" r="17"/><circle cx="400" cy="265" r="17"/></g>
+          <g class="art-center"><circle cx="260" cy="175" r="32"/><text x="260" y="180">HUB</text></g>
+          <g class="art-labels"><text x="260" y="12">NORTH</text><text x="260" y="344">SOUTH</text><text x="13" y="205">WEST</text><text x="483" y="205">EAST</text></g>
+        </svg>
+        <div class="art-label label-bottom"><span class="mini-bars"><i></i><i></i><i></i></span><span>Vertices connected by edges</span><b>UNDIRECTED</b></div>
+      </div>
+    </section>
+
+    <section class="section" id="model">
+      <div class="section-head"><div><div class="section-index">01 <span>/</span> THE GRAPH MODEL</div><h2>A metro map is a graph</h2><p>Stations are vertices. Direct rail links between stations are edges.</p></div><div class="section-aside">EXAMPLE NETWORK <b>·</b> 6 STATIONS</div></div>
+      <div class="model-card">
+        <div class="model-top"><div><div class="card-eyebrow">SAMPLE METRO NETWORK</div><h3>Central City Line</h3><p>Each line segment represents a direct connection between two stations.</p></div><div class="map-legend"><span><i class="legend-station"></i> Station</span><span><i class="legend-track"></i> Direct route</span></div></div>
+        <div class="metro-map">
+          <svg id="metroMap" viewBox="0 0 760 310" role="img" aria-label="Metro station graph">
+            <g class="track-lines">
+              <line x1="105" y1="150" x2="260" y2="65"/><line x1="105" y1="150" x2="260" y2="245"/>
+              <line x1="260" y1="65" x2="445" y2="65"/><line x1="260" y1="65" x2="260" y2="245"/>
+              <line x1="260" y1="245" x2="445" y2="65"/><line x1="260" y1="245" x2="625" y2="190"/>
+              <line x1="445" y1="65" x2="625" y2="190"/><line x1="625" y1="190" x2="690" y2="280"/>
+            </g>
+            <g class="station" data-station="A" transform="translate(105 150)"><circle r="21"/><text y="5">A</text><text class="station-name" y="43">Central</text></g>
+            <g class="station" data-station="B" transform="translate(260 65)"><circle r="21"/><text y="5">B</text><text class="station-name" y="43">Museum</text></g>
+            <g class="station" data-station="C" transform="translate(260 245)"><circle r="21"/><text y="5">C</text><text class="station-name" y="43">Market</text></g>
+            <g class="station" data-station="D" transform="translate(445 65)"><circle r="21"/><text y="5">D</text><text class="station-name" y="43">Garden</text></g>
+            <g class="station" data-station="E" transform="translate(625 190)"><circle r="21"/><text y="5">E</text><text class="station-name" y="43">Airport</text></g>
+            <g class="station" data-station="F" transform="translate(690 280)"><circle r="21"/><text y="5">F</text><text class="station-name" y="43">Harbour</text></g>
+          </svg>
+        </div>
+        <div class="model-foot"><span><b>06</b> vertices</span><span><b>08</b> edges</span><span><b>Undirected graph</b> — routes can be travelled both ways</span><span class="model-foot-right">SELECT A STATION TO USE IT IN BFS ↗</span></div>
+      </div>
+      <div class="concept-note"><div class="note-icon">i</div><div><b>Why use a metro example?</b><p>It makes graph concepts easy to picture: stations behave like users (vertices), and direct routes behave like friendships (edges). The same data structures apply to the social networking problem in the question.</p></div></div>
+    </section>
+
+    <section class="section" id="storage">
+      <div class="section-head"><div><div class="section-index">02 <span>/</span> DATA REPRESENTATION</div><h2>Two ways to store the same graph</h2><p>The network stays the same; only the way we store its connections changes.</p></div><div class="section-aside">SAME DATA <b>·</b> DIFFERENT STORAGE</div></div>
+      <div class="storage-grid">
+        <article class="storage-card">
+          <div class="storage-card-head"><div class="structure-icon matrix-icon">▦</div><div class="structure-label">STRUCTURE 01</div><span class="complexity-badge">O(V²) SPACE</span></div>
+          <h3>Adjacency Matrix</h3><p>A 2D table. A <b>1</b> means two stations have a direct route; a <b>0</b> means they do not.</p>
+          <div class="matrix-container"><table id="matrixTable" class="matrix-table"></table></div>
+          <div class="card-bottom"><span class="check">✓</span><span>Very fast to check whether a specific edge exists: <b>O(1)</b>.</span></div>
+        </article>
+        <article class="storage-card">
+          <div class="storage-card-head"><div class="structure-icon list-icon">☷</div><div class="structure-label">STRUCTURE 02</div><span class="complexity-badge green">O(V + E) SPACE</span></div>
+          <h3>Adjacency List</h3><p>Each station stores only the stations directly connected to it. Non-existent routes are not stored.</p>
+          <div id="adjList" class="adj-list"></div>
+          <div class="card-bottom"><span class="check">✓</span><span>Efficiently visits only actual neighbours of a station.</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="explorer">
+      <div class="section-head"><div><div class="section-index">03 <span>/</span> BREADTH-FIRST SEARCH</div><h2>Explore the network with BFS</h2><p>BFS visits nearby stations first, then moves outward level by level.</p></div><div class="section-aside">QUEUE BASED <b>·</b> FIFO</div></div>
+      <div class="explorer-layout">
+        <div class="explorer-card">
+          <div class="explorer-top"><div><div class="card-eyebrow">INTERACTIVE SIMULATION</div><h3>Station reachability</h3><p>Choose a starting station, then run the traversal.</p></div><span class="ready-pill"><i></i> READY</span></div>
+          <div class="explorer-map"><svg id="bfsGraph" viewBox="0 0 760 310" aria-label="BFS metro network"></svg></div>
+          <div class="explorer-controls"><div class="select-wrap"><label for="startStation">START STATION</label><select id="startStation"><option value="A">A — Central</option><option value="B">B — Museum</option><option value="C">C — Market</option><option value="D">D — Garden</option><option value="E">E — Airport</option><option value="F">F — Harbour</option></select></div><button id="runBfs" class="btn btn-primary">Run BFS <span>▶</span></button><button id="resetBfs" class="btn btn-quiet">Reset</button></div>
+          <div class="level-legend"><span><i class="level-start"></i> Level 0 · Start</span><span><i class="level-direct"></i> Level 1 · One stop away</span><span><i class="level-two"></i> Level 2 · Two stops away</span></div>
+        </div>
+        <div class="results-column">
+          <div class="result-card">
+            <div class="result-heading"><span>01</span><b>Traversal order</b><small>QUEUE OUTPUT</small></div>
+            <div id="visitOrder" class="visit-order">Run BFS to display the visit sequence.</div>
+            <div class="result-foot">First In, First Out — the earliest added station is visited first.</div>
+          </div>
+          <div class="result-card">
+            <div class="result-heading"><span>02</span><b>Stations by distance</b><small>FROM START</small></div>
+            <div class="distance-group"><div class="distance-title"><i class="level-direct"></i><span><b>Level 1</b><small>Directly connected · 1 edge</small></span><strong id="directCount">—</strong></div><div id="directStations" class="station-chips"><small>Waiting for BFS…</small></div></div>
+            <div class="distance-group"><div class="distance-title"><i class="level-two"></i><span><b>Level 2</b><small>Two connections away · 2 edges</small></span><strong id="secondCount">—</strong></div><div id="secondStations" class="station-chips"><small>Waiting for BFS…</small></div></div>
+          </div>
+          <div class="performance-card" aria-live="polite">
+            <div class="performance-heading">
+              <div><div class="card-eyebrow">LIVE MEASUREMENT</div><h3>BFS execution analysis</h3></div>
+              <span class="performance-status"><i></i> ALGORITHM ONLY</span>
+            </div>
+            <div class="performance-metrics">
+              <div class="performance-metric">
+                <span>Execution time</span>
+                <strong><b id="bfsExecutionTime">—</b><small>ms</small></strong>
+              </div>
+              <div class="performance-metric">
+                <span>Vertices visited</span>
+                <strong id="bfsVerticesVisited">—</strong>
+              </div>
+              <div class="performance-metric">
+                <span>Connections explored</span>
+                <strong id="bfsEdgesExplored">—</strong>
+              </div>
+            </div>
+            <p class="performance-note">Measured with the browser's high-resolution timer around the BFS queue traversal only. Drawing the graph and updating the page are excluded. Connection count represents distinct undirected links examined.</p>
+          </div>
+          <div class="runtime-card"><div class="runtime-icon">⌁</div><div><b>Time complexity</b><p>Adjacency List + BFS = <strong>O(V + E)</strong></p></div></div>
+        </div>
+      </div>
+      <div class="bfs-steps"><div class="steps-title">BFS PROCESS</div><div class="step"><b>01</b><span>Choose a start station</span></div><div class="step"><b>02</b><span>Add it to the queue</span></div><div class="step"><b>03</b><span>Visit unvisited neighbours</span></div><div class="step"><b>04</b><span>Continue level by level</span></div></div>
+    </section>
+
+    <section class="section" id="decision">
+      <div class="section-head"><div><div class="section-index">04 <span>/</span> PERFORMANCE & DECISION</div><h2>Which representation scales better?</h2><p>For millions of users with relatively few connections per user, memory efficiency is critical.</p></div><div class="section-aside">COMPLEXITY REVIEW</div></div>
+      <div class="comparison-card">
+        <table class="comparison-table">
+          <thead><tr><th>Evaluation</th><th>Adjacency Matrix</th><th>Adjacency List</th></tr></thead>
+          <tbody>
+            <tr><td>Memory usage</td><td><code>O(V²)</code><small>Stores all possible pairs</small></td><td class="preferred"><code>O(V + E)</code><small>Stores vertices and actual edges</small></td></tr>
+            <tr><td>Check a connection</td><td class="preferred"><code>O(1)</code><small>Direct table lookup</small></td><td><code>O(degree(u))</code><small>Search the neighbour list</small></td></tr>
+            <tr><td>Visit all neighbours</td><td><code>O(V)</code><small>Scan the full row</small></td><td class="preferred"><code>O(degree(u))</code><small>Scan actual neighbours only</small></td></tr>
+            <tr><td>BFS traversal</td><td><code>O(V²)</code><small>Matrix-based neighbour scan</small></td><td class="preferred"><code>O(V + E)</code><small>Visit vertices and edges</small></td></tr>
+            <tr><td>Best suited for</td><td>Dense graphs</td><td class="preferred">Sparse graphs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="recommendation"><div class="recommend-symbol">✳</div><div class="recommend-copy"><div class="section-index">ENGINEERING RECOMMENDATION</div><h3>Use an Adjacency List for the social network.</h3><p>A social platform has millions of users, but each user is connected to only a small fraction of all users. This is a <b>sparse graph</b>. An adjacency list stores only real friendships, reduces memory usage to <b>O(V + E)</b>, and enables BFS traversal in <b>O(V + E)</b>.</p></div><div class="decision-tag">BEST<br>FIT</div></div>
+    </section>
+
+    <section class="summary-panel"><div><div class="section-index">LESSON SUMMARY</div><h2>Model it. Store it.<br><em>Traverse it.</em></h2></div><p>Represent people as vertices and friendships as edges. Use an adjacency list for a sparse social network, then apply BFS to find direct connections and friends of friends level by level.</p><a href="#top">Back to top ↑</a></section>
+    <footer><span><b>GRAPHLAB</b> <i> / </i> DSA INTERACTIVE CASE STUDY</span><span>Graph representation · BFS · Complexity analysis</span></footer>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
